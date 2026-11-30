@@ -627,6 +627,16 @@ esp_err_t TPS546_init(TPS546_CONFIG config)
     smb_read_word(PMBUS_STATUS_WORD, &u16_value);
     ESP_LOGI(TAG, "read STATUS_WORD: %04x", u16_value);
 
+   ESP_LOGI(TAG, "Clearing faults");
+    TPS546_clear_faults();
+
+
+    smb_write_byte(PMBUS_ON_OFF_CONFIG, 0x1A);
+    smb_write_byte(PMBUS_OPERATION, 0x80);
+
+    smb_read_word(PMBUS_STATUS_WORD, &u16_value);
+    ESP_LOGI(TAG, "read STATUS_WORD: %04x", u16_value);
+
     return ESP_OK;
 }
 
