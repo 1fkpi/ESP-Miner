@@ -51,9 +51,9 @@ const TPS546_CONFIG TPS546_CONFIG_DEFAULT = {
 
 const TPS546_CONFIG TPS546_CONFIG_HEX = {
     .TPS546_INIT_PHASE = TPS546_INIT_PHASE_SINGLE,
-    .TPS546_INIT_VIN_ON = 11.5,
-    .TPS546_INIT_VIN_OFF = 11.0,
-    .TPS546_INIT_VIN_UV_WARN_LIMIT = 11.0,
+    .TPS546_INIT_VIN_ON = 4.5,
+    .TPS546_INIT_VIN_OFF = 4.0,
+    .TPS546_INIT_VIN_UV_WARN_LIMIT = 0,
     .TPS546_INIT_VIN_OV_FAULT_LIMIT = 14.8,
     .TPS546_INIT_SCALE_LOOP = 0.125,
     .TPS546_INIT_VOUT_MIN = 2.5,
@@ -1267,7 +1267,9 @@ esp_err_t TPS546_set_vout(float volts) {
 
             ESP_RETURN_ON_ERROR(TPS546_write_vout_limit_ratios(volts), TAG, "Could not update Vout limit ratios");
 
-            /* turn on output */
+         /* turn on output */
+            TPS546_clear_faults();
+            smb_write_byte(PMBUS_ON_OFF_CONFIG, 0x18);
             if (smb_write_byte(PMBUS_OPERATION, OPERATION_ON) != ESP_OK) {
                 ESP_LOGE(TAG, "Could not turn on Vout");
                 return ESP_FAIL;
